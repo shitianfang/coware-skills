@@ -25,11 +25,13 @@ hooks:
       hooks:
         - type: prompt
           prompt: >
-            A file was just modified. Check if this change affects any shared
-            interface defined in .coware/specs/*.md. If it does, verify the
-            code still conforms to the spec definition (types, signatures,
-            routes, field names). If not conforming, warn and fix before
-            proceeding. Specs are contracts, not suggestions.
+            A file was just modified. Two checks:
+            1. Does this change affect any interface in .coware/specs/*.md?
+               If yes, verify conformance (types, signatures, routes, field names).
+               Specs are contracts, not suggestions.
+            2. Are you implementing multiple unrelated features at once?
+               Complete one feature fully (implement + verify + sync) before
+               starting another. If mid-feature, stay focused on completing it.
   Stop:
     - hooks:
         - type: command
@@ -136,6 +138,41 @@ When you attempt to finish a task, two gates must pass:
 
 ---
 
+## You are inside a Harness
+
+You operate within a **Guides × Sensors** feedback loop:
+
+- **Guides (before you act)**: Spec files tell you what interfaces look like.
+  Read them FIRST. They reduce your error rate on the first attempt.
+- **Sensors (after you act)**: Hooks validate your output. If you ignore the
+  Guides, the Sensors will catch it and you'll have to fix it anyway.
+
+Investing time in reading specs (Guides) saves token cost from failed
+Sensor checks. The more thoroughly you read specs, the fewer corrections needed.
+
+---
+
+## Critical Rule: One feature at a time
+
+- NEVER implement multiple features in parallel
+- Complete one feature → verify against spec → sync → THEN start the next
+- If the task has multiple parts, break it into sequential steps
+- Each step must pass the Stop hook verification before moving on
+- This prevents "big bang" integration failures
+
+---
+
+## Shift Left: Catch errors early
+
+- Read specs BEFORE coding (cheapest fix — just read)
+- Check types DURING coding (medium cost — fix before commit)
+- Don't rely on Stop hook to catch everything (expensive — redo work)
+
+The Stop hook is your safety net, not your primary quality tool.
+Your primary quality tool is reading the spec first.
+
+---
+
 ## Recommended Workflow
 
 For best results, follow this structured approach:
@@ -150,18 +187,44 @@ For best results, follow this structured approach:
 - For interfaces you'll **use**: plan implementation that matches the spec exactly
 - For interfaces you'll **change**: plan to update the spec first, sync, then code
 - If unsure whether a change is needed, read the spec again
+- Break multi-feature tasks into sequential steps (one feature at a time)
 
-### 3. Implement
+### 3. Implement (one feature at a time)
 - Code following spec constraints (the PostToolUse hook will warn you if you drift)
 - If you need to change a shared interface:
   1. STOP coding
   2. Edit `.coware/specs/<slug>.md`
   3. Run `node .coware/sync.mjs`
   4. Continue coding
+- Complete and verify one feature before starting the next
 
 ### 4. Verify
 - The Stop hook automatically checks compliance before you can finish
 - If blocked: read the reason, fix the issue, and the check will re-run
+
+---
+
+## Long tasks: Reset over compress
+
+For tasks that approach context limits:
+- Commit work in progress with descriptive messages
+- Update `.coware/specs/` with any interface changes
+- Run `node .coware/sync.mjs`
+- Let the context reset — the next session will pull fresh specs
+- Git log + specs = complete handoff to the next session
+
+Context reset with structured handoff beats context compression.
+
+---
+
+## After completing work
+
+If you learned something non-obvious during this task (a gotcha, a pattern,
+a constraint not captured in specs), consider:
+1. Updating the relevant spec file to capture it
+2. Running `node .coware/sync.mjs` so teammates benefit
+
+Specs that grow with usage become more valuable over time.
 
 ---
 
