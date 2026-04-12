@@ -13,8 +13,20 @@ Coware gives every agent the same interface spec before they start coding. All a
 ## Install
 
 ```bash
-npx skills add livespecs/coware-skill
+npx skills add shitianfang/coware-skills
 ```
+
+## What You Get
+
+Installing the Coware skill turns your project into a **Harness environment** with automatic feedback loops:
+
+| Hook | When | What Happens |
+|------|------|-------------|
+| **SessionStart** | Every session | Pulls latest specs from server automatically |
+| **PostToolUse** | Every code edit | Checks if changes affect spec-defined interfaces |
+| **Stop** | Before task ends | Blocks completion until specs are in sync and code is compliant |
+
+No manual setup needed. Install the skill, and the feedback system is active.
 
 ## Usage
 
@@ -36,24 +48,37 @@ The skill automatically:
 3. Follows specs to write compatible code
 4. Syncs updated specs after changes
 
-## How It Works
+### Harness feedback loop
 
 ```
-You install the skill
-         |
-         v
-Agent reads shared specs ──→ Writes compatible code
-         |                            |
-         v                            v
-Specs auto-sync to server    Teammates' agents pull same specs
-         |                            |
-         └──── Everyone aligned ──────┘
+Session starts → specs auto-pulled from server
+        ↓
+Agent reads specs → understands constraints
+        ↓
+Agent writes code → PostToolUse hook validates against specs
+        ↓                        ↓
+     Conforming              Not conforming
+        ↓                        ↓
+     Continue              Auto-warns → agent fixes
+        ↓
+Task complete? → Stop hook checks:
+        ↓                   ↓
+  Specs in sync?      Teammates pushed changes?
+        ↓                   ↓
+     Yes → Done       No → Blocked until resolved
 ```
+
+## Recommended Workflow
+
+1. **Understand** — Pull and read all specs before coding
+2. **Plan** — Identify which specs you'll follow vs. modify
+3. **Implement** — Code with automatic validation (hooks handle this)
+4. **Verify** — Stop hook ensures compliance before you finish
 
 ## Supported Agents
 
-- Claude Code
-- Cursor
+- Claude Code (full Harness support with hooks)
+- Cursor (spec workflow, no hooks)
 - GitHub Copilot
 - Windsurf
 - Any agent that supports the Skills standard
